@@ -3,8 +3,8 @@ from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, Cal
 import httpx
 import re
 import os
+import asyncio # ← Ye line add kar
 
-# RENDER KE LIYE: Token Environment Variable se uthayega
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 
 def clean_html(text: str) -> str:
@@ -225,7 +225,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def post_init(application):
     await application.bot.set_my_commands([BotCommand("start", "🚀 Start the bot"), BotCommand("help", "📖 How to use")])
 
-def main():
+# ✅ RENDER KE LIYE FIX: main() ko async bana diya
+async def main():
     if not BOT_TOKEN:
         print("❌ ERROR: BOT_TOKEN environment variable set nahi hai")
         return
@@ -237,7 +238,8 @@ def main():
     app.add_handler(MessageHandler(filters.COMMAND, search_anime))
     app.add_handler(CallbackQueryHandler(button_handler))
     print("🤖 Anime Bot is running...")
-    app.run_polling(poll_interval=0.5, timeout=10)
+    await app.run_polling(poll_interval=0.5, timeout=10) # ← await add kiya
 
+# ✅ Aur ye bhi change kiya
 if __name__ == "__main__":
-    main()
+    asyncio.run(main()) # ← asyncio.run() se chalana hai
